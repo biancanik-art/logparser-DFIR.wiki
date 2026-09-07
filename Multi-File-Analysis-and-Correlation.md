@@ -61,7 +61,7 @@ The **Shared Indicators** engine scans all open evidence files and discovers com
    - **Shared Only (≥2 files)**: Displays indicators present in multiple logs (e.g. an external IP seen in both cloud login failures and perimeter firewall blocks).
    - **File Distribution Badges**: Shows hit counts per file (e.g. `UAL_TenantActivity.csv: 14 hits`, `Firewall.csv: 142 hits`).
    - **1-Click Drilldown**: Click any file chip on an indicator to switch to that file and filter directly to its occurrences.
-4. Export the correlated findings via **📥 Export Overlap** to JSON for incident reporting or SIEM ingestion.
+4. Export the correlated findings via **📥 Export Overlap** directly to Excel (`.xlsx`), CSV (`.csv`), or structured JSON (`.json`) with full indicator breakdowns, per-file hit counts, and private/VPN classifications.
 
 ---
 
