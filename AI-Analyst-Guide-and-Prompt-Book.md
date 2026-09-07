@@ -135,11 +135,11 @@ Cloud audit exports (Azure AD, Exchange Online, SharePoint) have different schem
 | Investigation Goal | Recommended Prompt | What It Isolates in the Grid |
 | :--- | :--- | :--- |
 | **Isolate Malicious Inbox Rules** | `show New-InboxRule` | Filters from all rows directly to mailbox diversion/forwarding rules. |
-| **Find Attacker Foreign IP** | `217.216.105.113` *(or any foreign IP)* | Filters all rows down to actions taken from that specific IP address. |
+| **Find Attacker Foreign IP** | `198.51.100.45` *(or any foreign IP)* | Filters all rows down to actions taken from that specific IP address. |
 | **Hidden / RSS Feeds Diversion** | `show RSS Feeds` | Detects rules moving incoming victim mail into RSS or Junk folders. |
 | **All User Logins** | `show UserLoggedIn chronologically` | Filters to authentication events sorted by time. |
 | **Interception Rule Parameters** | `MarkAsRead` | Isolates rule events configured to silently mark intercepted mail as read. |
-| **Legitimate User IP Baseline** | `show 68.57.203.140` *(user's home IP)* | Slices the table to examine the user's normal baseline sessions. |
+| **Legitimate User IP Baseline** | `show 203.0.113.10` *(user's home IP)* | Slices the table to examine the user's normal baseline sessions. |
 
 ---
 
@@ -150,12 +150,12 @@ A common source of confusion is the difference between **Triage Summary** and **
 ### Mode 1: Triage Summary (Heuristic Card)
 - **Triggered by**: Prompts like *"what is in this file?"*, *"map to MITRE"*, *"find anomalies"*, *"make a report"*.
 - **What it does**: Runs an automated statistical scan over the file (counting unique users, hosts, and scanning for Windows endpoint tactics).
-- **Note**: If your file is a cloud log (e.g. 153 M365 events for 1 user), this scan will report `1 user, 153 rows, 0 MITRE findings` every time you click it, because there are no Windows endpoint executables in a cloud log.
+- **Note**: If your file is a cloud log (e.g. cloud audit events for 1 user), this scan will report `1 user, 0 MITRE findings` because there are no Windows endpoint executables in a cloud log.
 
 ### Mode 2: Table Search & Slicing (Dynamic LLM Filter)
-- **Triggered by**: Specific evidence queries like *"show New-InboxRule"*, *"show 217.216.105.113"*, *"show UserLoggedIn chronologically"*.
-- **What it does**: Activates the local Qwen2.5-1.5B query planner, automatically switches to the **Evidence Grid** tab, and **filters the 153 rows down to only the matching rows** (e.g. dropping 153 rows down to the 1 critical attack row)!
-- **How to verify**: Look at the bottom status bar (`1 matching row` vs `153 matching rows`), and read the `Why matched` column. Click **"Clear AI search"** to restore all rows.
+- **Triggered by**: Specific evidence queries like *"show New-InboxRule"*, *"show 198.51.100.45"*, *"show UserLoggedIn chronologically"*.
+- **What it does**: Activates the local Qwen2.5-1.5B query planner, automatically switches to the **Evidence Grid** tab, and **filters the rows down to only the matching evidence rows**!
+- **How to verify**: Look at the bottom status bar and read the `Why matched` column. Click **"Clear AI search"** to restore all rows.
 
 ---
 
@@ -163,7 +163,7 @@ A common source of confusion is the difference between **Triage Summary** and **
 
 To get the most accurate results from the AI Analyst, follow these guidelines:
 
-1. **Be Specific About Entities**: Mention usernames (`for hannah`), hostnames (`on DC01`), or IP addresses directly.
+1. **Be Specific About Entities**: Mention usernames (`for alice`), hostnames (`on DC01`), or IP addresses directly.
 2. **Request Chronological Order**: Include `chronologically`, `in order`, or `by time` when timeline sequence matters.
 3. **Specify Multiple Conditions**: You can combine logic naturally:
    - *"Show failed logins followed by successful logins for admin"*
