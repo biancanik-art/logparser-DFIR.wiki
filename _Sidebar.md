@@ -1,7 +1,8 @@
-﻿### [log-parser Documentation](Home)
+### [log-parser Documentation](Home)
 
 - **[Home & Quick Start](Home)**
 - **[AI Analyst & Prompt Book](AI-Analyst-Guide-and-Prompt-Book)**
+- **[Multi-File Analysis & Correlation](Multi-File-Analysis-and-Correlation)**
 - **[IOC Extraction & Threat Intelligence](IOC-Extraction-and-Threat-Enrichment)**
 - **[Data Mapping & Custom Rules](Data-Mapping-and-Ignore-Rules)**
 - **[Reporting & Multi-Sheet Export](Reporting-and-Exporting)**

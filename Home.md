@@ -28,7 +28,12 @@ Explore the dedicated documentation guides:
    - Comprehensive prompt cookbook for ransomware, credential dumping, LOLBins, lateral movement, persistence, and BEC.
    - Best practices for custom prompt engineering.
 
-2. **[IOC Extraction & Threat Intelligence](IOC-Extraction-and-Threat-Enrichment)**
+2. **[Multi-File Analysis & Cross-File Correlation](Multi-File-Analysis-and-Correlation)**
+   - Multi-file ingestion and header File Switcher in v0.2.7.
+   - Cross-file IOC cross-referencing and timeline alignment techniques.
+   - Roadmap specification for unified multi-file merged timelines.
+
+3. **[IOC Extraction & Threat Intelligence](IOC-Extraction-and-Threat-Enrichment)**
    - Automatic extraction of IPs, Domains, Hashes, Emails, and URLs.
    - Built-in false-positive suppression (filtering browser versions and telemetry).
    - MITRE ATT&CK, BEC detection, and attack chain correlation.
