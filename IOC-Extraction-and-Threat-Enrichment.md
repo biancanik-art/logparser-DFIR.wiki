@@ -1,49 +1,92 @@
-# IOC Extraction & Threat Intelligence
+# Threat Enrichment & MITRE ATT&CK Mapping
 
-`log-parser` includes an offline, regex-free high-speed parser that scans every cell in your loaded evidence files to extract actionable Indicators of Compromise (IOCs) and enrich rows with MITRE ATT&CK and BEC threat intelligence.
+The **Threat Enrichment** tab transforms raw log rows into an interactive tactical intelligence briefing. Instead of manually grepping through thousands of security events, the engine automatically matches evidence against curated **MITRE ATT&CK Enterprise matrices** and **Business Email Compromise (BEC) cloud heuristics**, reconstructs end-to-end attack chains, and provides 1-click forensic drilldowns directly into the raw evidence.
 
 ---
 
-## 1. Automated IOC Extraction
+## 1. What is the Threat Enrichment Tab For?
 
-The **Extracted IOCs** tab scans imported datasets and categorizes artifacts into five primary groups:
+Security logs (such as Microsoft 365 Unified Audit Logs, AWS CloudTrail, Okta System Logs, or Windows Security Event Logs) often contain thousands of routine administrative and user activities. Finding the adversary's footprint manually is like searching for a needle in a haystack.
 
-| IOC Category | Description & Pattern Detection |
+The **Threat Enrichment** engine answers three critical forensic questions:
+1. **What adversary tactics and techniques were executed?** (e.g., Valid Accounts, Mailbox Forwarding Rules, Defense Evasion, Exfiltration).
+2. **Where is the smoking gun?** (Differentiating routine background activity from critical attacker persistence and collection).
+3. **Did the attacker complete a multi-stage attack chain?** (e.g., Initial Access $\rightarrow$ Persistence $\rightarrow$ Collection $\rightarrow$ Exfiltration).
+
+---
+
+## 2. Understanding Your Threat Enrichment Statistics
+
+When you run Threat Enrichment on a dataset (such as an M365 UAL export), you will see metrics structured like this:
+
+| Metric Card | Forensic Significance |
 | :--- | :--- |
-| **IP Addresses** | Public IPv4 and IPv6 network endpoints. Automatically detects C2 connections, foreign relays, and external scanning sources. |
-| **Domain Names** | Fully Qualified Domain Names (FQDNs). Includes automatic domain extraction from email addresses (`user@domain.com` -> `domain.com`) and URLs. |
-| **File Hashes** | Cryptographic signatures: MD5 (32-char hex), SHA-1 (40-char hex), and SHA-256 (64-char hex). |
-| **Email Addresses** | Complete email identities involved in phishing, BEC, account impersonation, or credential dumps. |
-| **URLs** | Full HTTP, HTTPS, and FTP web addresses used in payload staging, drive-by downloads, or credential harvesting. |
+| **Scanned Evidence** | Total imported records evaluated by the Aho-Corasick matching engine. |
+| **Threat Detections** | Total number of threat indicator hits and the specific rows where they occurred. |
+| **MITRE Tactics** | Number of adversary objective categories identified (e.g., *Initial Access*, *Persistence*, *Collection*, *Exfiltration*). |
+| **MITRE Techniques** | Specific attack methods identified (e.g., `T1114.003 Email Forwarding Rule`, `T1078 Valid Accounts`). |
+
+### Real-World DFIR Case Study: The M365 BEC Pattern
+
+In an investigation of Microsoft 365 logs (such as `UserLoggedIn` and `New-InboxRule` activity):
+```text
+Initial Access: 1,910 rows (T1078 Valid Accounts / UserLoggedIn)
+Persistence:    1,910 rows (Account Access / Session Token Maintenance)
+Collection:         2 rows (T1114.002 / T1114.003 Mailbox Rule Creation)
+Exfiltration:       2 rows (ForwardTo / External Redirect)
+```
+
+#### Why are the numbers so uneven?
+- **1,910 rows of Initial Access / Persistence**: In cloud environments, legitimate users and automated sync jobs log in repeatedly over weeks or months. Every `UserLoggedIn` event technically represents access via valid credentials. This forms the **baseline background activity**.
+- **2 rows of Collection & Exfiltration**: **This is the smoking gun!** Out of nearly 2,000 log entries, exactly 2 entries represent the attacker creating an illicit mailbox forwarding rule (`New-InboxRule` with `ForwardTo` directing emails to an external drop inbox).
+
+In a manual review, those 2 rows would be buried under 1,910 benign logins. Threat Enrichment instantly exposes them.
 
 ---
 
-## 2. False-Positive Filtering Engine
+## 3. Interactive 1-Click Forensic Drilldown
 
-To keep examiner output high-signal and avoid noisy tables, the extraction engine applies deterministic DFIR filtering:
+All statistics and detection cards in the **Threat Enrichment** tab are fully interactive:
 
-- **Browser Version Suppression**: Version strings matching quad-digit patterns (e.g. `151.0.0.0`, `131.0.6778.86`) found in Chrome, Edge, and Firefox user-agent headers are detected and rejected.
-- **Localhost & Broadcast**: `127.0.0.1`, `0.0.0.0`, `255.255.255.255`, and multicast ranges are separated from external indicators.
-- **File Extension & Path Cleansing**: Windows executable extensions (`.exe`, `.dll`, `.sys`) and common scripting paths are filtered out from domain extraction.
+### 🎯 MITRE ATT&CK Tactics
+- Each detected tactic displays its tactic ID (e.g., `TA0009 Collection`, `TA0010 Exfiltration`), pattern count, and total matching rows.
+- Click **`🔍 View in Table`** (or click anywhere on the tactic card): The application immediately switches to the **Evidence Grid** filtered to only the records matching that tactic.
 
----
+### 🛡️ MITRE ATT&CK Techniques
+- Displays granular technique identifiers (e.g., `T1114.003 Email Forwarding Rule`).
+- Click **`🔍 Filter Grid`**: Instantly isolates the exact events matching that specific technique in the Evidence Grid.
 
-## 3. Threat Enrichment & Detection Libraries
+### ⚡ Correlated Attack Chains
+- When sequential attacker actions occur on the same host or user identity within a temporal correlation window, the engine links them into an **Attack Chain**.
+- Displays a visual workflow: `Initial Access ➔ Persistence ➔ Collection ➔ Exfiltration`.
+- Click **`🔍 View Chain`**: Pulls up the chronological event sequence directly in the Evidence Grid for timeline validation.
 
-The **Threat Enrichment** tab scans evidence columns against built-in, offline threat libraries using high-performance Aho-Corasick pattern matching:
-
-1. **MITRE ATT&CK Matrix**:
-   - Initial Access, Execution, Persistence, Privilege Escalation, Defense Evasion, Credential Access, Discovery, Lateral Movement, Collection, Exfiltration, and Command & Control.
-2. **Business Email Compromise (BEC) Library**:
-   - Mailbox forwarding rules, executive impersonation keywords, invoice manipulation terms, payroll diversion phrases, and suspicious wire transfer instructions.
-3. **Attack Chain Reconstruction**:
-   - Groups sequential events across time windows to reconstruct the attacker's multi-stage kill chain.
-4. **Statistical Anomaly Hunting**:
-   - Identifies high-cardinality outliers, rare process names, and unusual logon frequency bursts.
+### ✕ Resetting Filters
+- Whenever you drill down from Threat Enrichment, a prominent button appears above the Evidence Grid: **`✕ Clear Filter (Tactic/Technique Name)`**.
+- Clicking it immediately resets the grid back to the full dataset.
 
 ---
 
-## 4. Exporting & Sharing IOCs
+## 4. Generating the Forensic Threat Report (XLSX)
 
-- **Copy All to Clipboard**: Copies formatted, deduplicated indicators ready to paste into MISP, OpenCTI, or ticket trackers.
-- **Export IOCs JSON**: Generates a structured JSON file containing category counts, unique indicator lists, and metadata for automated ingestion.
+At the top of the Threat Enrichment tab, click:
+```
+[ 📊 Generate Forensic Threat Report (XLSX) ]
+```
+
+This generates a multi-tab executive workbook (`log-parser-report.xlsx`):
+1. **Executive Summary**: High-level incident overview, detection counts, risk scores, and temporal boundaries.
+2. **Timeline Analysis**: Chronological reconstruction of suspect actions with normalized UTC timestamps.
+3. **Attack Story & Chains**: Step-by-step kill chain narrative grouped by actor and host.
+4. **MITRE ATT&CK Matrix**: TTP mapping across the 14 enterprise adversary tactics.
+5. **Raw Forensic Evidence**: Complete audited evidence tables with highlighted indicator matches.
+
+---
+
+## 5. Custom Threat Intelligence Rules
+
+You can add your own internal detection rules, threat actor signatures, and BEC patterns by editing or creating:
+- Windows: `%LOCALAPPDATA%\log-parser\intel\custom_library.v1.json`
+- macOS: `~/Library/Application Support/log-parser/intel/custom_library.v1.json`
+
+Custom libraries are automatically validated against `schemaVersion: 1` upon startup and seamlessly merged with the built-in threat libraries.
