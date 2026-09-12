@@ -1,52 +1,56 @@
-# log-parser — DFIR User Guide & Documentation
+# logparser-DFIR — Complete Forensic Examiner User Guide
 
-Welcome to **log-parser**, a fast, fully offline desktop application designed specifically for Digital Forensics and Incident Response (DFIR) examiners handling large SIEM, EDR, and cloud log exports (Microsoft Sentinel, Secureworks Taegis, Microsoft Defender, CrowdStrike, and generic CSV/Excel dumps).
+Welcome to **logparser-DFIR**, a fast, fully offline desktop application designed specifically for Digital Forensics and Incident Response (DFIR) examiners handling large SIEM, EDR, and cloud log exports (Microsoft Sentinel, Secureworks Taegis, Microsoft Defender, CrowdStrike, Azure AD / Entra ID, M365 UAL, and generic CSV/Excel dumps).
 
 > [!IMPORTANT]
 > **The Air-Gapped Privacy Guarantee**:
-> Nothing you load into `log-parser` ever leaves your machine. No telemetry, no cloud API calls, and no remote LLM requests. The application contains zero network sockets during analysis. The embedded AI Analyst runs entirely on your local CPU.
+> Nothing you load into `logparser-DFIR` ever leaves your machine. No telemetry, no cloud API calls, and no remote LLM requests. The application contains zero network sockets during analysis. The embedded AI Analyst runs entirely on your local CPU.
 
 ---
 
-## What's New in v0.2.7
+## The 6 DFIR Workspace Tools
 
-- **5-Tab DFIR Workspace**: Switch between Evidence Grid, AI Analyst, Extracted IOCs, Threat Enrichment, and Data Mapping & Rules.
-- **Local AI Analyst**: Ask plain-language questions powered by embedded Qwen2.5-1.5B (GGUF) and all-MiniLM-L6-v2 embeddings directly on CPU.
-- **Fullscreen Table Expansion**: Maximize any data table with the `⛶ Expand` toggle to inspect wide logs comfortably.
-- **Multi-File Switcher**: Load multiple log exports and switch between them instantly from the header dropdown.
-- **Automated IOC Extraction**: High-speed extraction of IP addresses, domain names (with email/URL parsing), file hashes, emails, and URLs.
-- **Zero Default Noise Rules**: Built-in noise rules cleared (0 active) so no evidence is hidden by default.
+`logparser-DFIR` organizes investigations into six specialized tabs designed for rapid triage, correlation, and deep evidence inspection:
 
----
+```mermaid
+graph TD
+    A["1. Evidence Grid<br/>(tab-grid)"] --> B["2. Multi-File Correlation<br/>(tab-correlation)"]
+    B --> C["3. AI Analyst<br/>(tab-analyst)"]
+    C --> D["4. Extracted IOCs<br/>(tab-iocs)"]
+    D --> E["5. Threat Enrichment<br/>(tab-enrichment)"]
+    E --> F["6. Data Mapping & Rules<br/>(tab-rules)"]
+```
 
-## Documentation Index
+1. **[Evidence Grid & Forensic Filtering](Evidence-Grid-and-Filtering)**:
+   - High-speed virtualized data table with keyset pagination for 100,000+ rows.
+   - Column pinning (`📌`), sorting, FTS5 instant search, and multi-column filter builders.
+   - Active Filter Bar with 1-click atomic filter reset (`✕ Clear Filter`).
 
-Explore the dedicated documentation guides:
+2. **[Multi-File Analysis & Cross-File Correlation](Multi-File-Analysis-and-Correlation)**:
+   - Load 2 to 10+ disparate log exports simultaneously without forcing them into a sparse flattened schema.
+   - **Global Pivot Search**: Parallel search across all open tables with instant row snippet previews.
+   - **Shared Indicator Co-occurrence Matrix**: Detect indicators found in 2+ files and export the overlap matrix to Excel, CSV, or JSON.
 
-1. **[AI Analyst Guide & DFIR Prompt Book](AI-Analyst-Guide-and-Prompt-Book)**
-   - Complete architectural overview of the local Qwen + MiniLM engine.
-   - Comprehensive prompt cookbook for ransomware, credential dumping, LOLBins, lateral movement, persistence, and BEC.
-   - Best practices for custom prompt engineering.
+3. **[AI Analyst Guide & DFIR Prompt Book](AI-Analyst-Guide-and-Prompt-Book)**:
+   - On-device local LLM (Qwen2.5-1.5B GGUF) and semantic embeddings (all-MiniLM-L6-v2).
+   - **Whole-Picture Action Bar (`🌐 Whole-Picture Filter`)**: 1-click isolation of all correlated events in the Evidence Grid.
+   - Chronological timeline reconstruction with relative time offsets (`+3m 12s`) and single-click row chips (`row #42`).
+   - Suggested Prompts Popover with multi-select checkboxes for combined inquiries.
 
-2. **[Multi-File Analysis & Cross-File Correlation](Multi-File-Analysis-and-Correlation)**
-   - Multi-file ingestion and header File Switcher in v0.2.7.
-   - Cross-file IOC cross-referencing and timeline alignment techniques.
-   - Roadmap specification for unified multi-file merged timelines.
+4. **[Extracted IOCs & Entity Identification](IOC-Extraction-and-Threat-Enrichment#1-extracted-iocs-tab)**:
+   - Automated parsing of IPv4, IPv6 (with private/VPN detection), Domains, URLs, Hashes, and Emails.
+   - **Correlation & High-Entropy Entity Detection**: Device IDs, Session IDs, AADSessionIDs, App IDs, UniqueTokenIDs, Correlation IDs / Request IDs, Mailbox GUIDs, Message IDs, and File IDs.
+   - Intelligent User-Agent separation (browsers, HTTP libraries, scanners, C2 frameworks, cloud CLIs).
 
-3. **[IOC Extraction & Threat Intelligence](IOC-Extraction-and-Threat-Enrichment)**
-   - Automatic extraction of IPs, Domains, Hashes, Emails, and URLs.
-   - Built-in false-positive suppression (filtering browser versions and telemetry).
-   - MITRE ATT&CK, BEC detection, and attack chain correlation.
+5. **[Threat Enrichment & Attack Chains](IOC-Extraction-and-Threat-Enrichment#2-threat-enrichment-tab)**:
+   - Interactive MITRE ATT&CK Tactics and Techniques cards with 1-click Evidence Grid drilldown.
+   - Visualized Correlated Attack Chains linking sequential attacker behaviors.
+   - One-click Forensic Threat Report generation (`.xlsx`).
 
-3. **[Data Mapping & Custom Ignore Rules](Data-Mapping-and-Ignore-Rules)**
-   - Automated column role detection and manual overrides.
-   - UTC timestamp normalization and ambiguous timezone resolution.
-   - Per-case noise suppression with full audit traceability.
-
-4. **[Reporting & Multi-Sheet Export](Reporting-and-Exporting)**
-   - Generating court-ready multi-sheet Excel workbooks.
-   - Original source row number retention on every sheet.
-   - High-speed CSV and streaming XLSX exports.
+6. **[Data Mapping & Custom Ignore Rules](Data-Mapping-and-Ignore-Rules)**:
+   - Automatic column role inference (`timestamp`, `user`, `host`, `ip`, `command_line`, `operation`, `user_agent`, `status`).
+   - UTC timestamp normalization with interactive timezone resolution for naive dates.
+   - Custom noise suppression rules to mute repetitive benign background events while preserving 100% raw data integrity.
 
 ---
 
@@ -60,18 +64,19 @@ graph LR
     D --> E["5. Generate Multi-Sheet Report"]
 ```
 
-1. **Import Evidence**: Click **Open File** to load an `.xlsx`, `.xls`, or `.csv` export. If loading an Excel workbook with multiple sheets, pick your target sheet.
-2. **Review Data Mapping**: The tool automatically samples row data and suggests column roles (`timestamp`, `user`, `host`, `ip`, `command_line`). Confirm or adjust them in the **Data Mapping & Rules** tab.
-3. **Resolve Timezone**: If your timestamp column does not carry an explicit timezone (`Z` or offset), choose your timezone from the prompt.
-4. **Ask the AI Analyst**: Switch to the **AI Analyst** tab, select a quick prompt chip or type your own question (e.g. *"show failed logins followed by powershell execution for alice"*).
-5. **Inspect IOCs & Threats**: Switch to **Extracted IOCs** to copy or export all network and host indicators, or view MITRE ATT&CK matches in **Threat Enrichment**.
-6. **Export Your Report**: Click **Generate Report** to produce an executive and technical `.xlsx` workbook with full line-by-line provenance.
+1. **Import Evidence**: Click **Open File** to load one or more `.xlsx`, `.xls`, or `.csv` exports. For workbooks with multiple sheets, pick your target sheet.
+2. **Review Data Mapping**: The engine automatically samples row data and infers column roles. Confirm or adjust them in **Data Mapping & Rules**.
+3. **Resolve Timezone**: If your timestamp column lacks an explicit UTC offset (`Z`), select your timezone from the prompt.
+4. **Ask the AI Analyst**: Switch to **AI Analyst**, enter an investigative question (e.g. *"show failed logins followed by powershell execution for alice, chronologically"*), or use the multi-select suggested prompts popover.
+5. **Isolate Correlated Events**: Use the **🌐 Whole-Picture Filter** button to filter the Evidence Grid directly to all correlated rows in 1 click.
+6. **Export Your Report**: Click **Threat Report** or **Generate Report** to produce an executive and technical multi-sheet `.xlsx` workbook with full line-by-line provenance.
 
 ---
 
 ## Keyboard Shortcuts & Power Features
 
-- `Esc`: Exit fullscreen expanded view on any data table.
-- `⛶ Expand`: Toggle full-screen view for the active grid.
-- `Ctrl/Cmd + F`: Focus the instant search filter.
-- **Sidebar Toggle**: Click `☰` to collapse the left control panel for maximum grid space.
+- `Esc`: Clear active grid filters, dismiss fullscreen expansion, or deselect rows.
+- `⛶ Expand`: Toggle full-screen view for the active table.
+- `Ctrl/Cmd + F`: Focus the instant search filter box.
+- **Sidebar Toggle (`☰`)**: Collapse the left control panel to maximize table viewing width.
+- **File Switcher (`Active:`)**: Switch active logs instantly without reloading from disk.

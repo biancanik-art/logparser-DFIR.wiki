@@ -1,23 +1,25 @@
 # Data Mapping & Custom Ignore Rules
 
-`log-parser` separates raw evidence viewing from analytical enrichment using **deterministic column role mapping** and **per-case noise suppression rules**.
+`logparser-DFIR` separates raw evidence viewing from analytical enrichment using **deterministic column role mapping** and **per-case noise suppression rules**.
 
 ---
 
 ## 1. Column Role Detection
 
-When an Excel or CSV file is imported, `log-parser` analyzes the schema and samples row values to propose roles:
+When an Excel or CSV file is imported, `logparser-DFIR` analyzes the schema headers and samples row values to propose roles:
 
 - `timestamp`: Primary chronological index for timelines and attack chain reconstruction.
-- `user`: User accounts, emails, sAMAccountName, or UPNs.
-- `host`: Endpoint hostnames, workstation names, or server FQDNs.
+- `user`: User accounts, emails, sAMAccountName, or UPNs (e.g. `alice@corp.local`).
+- `host`: Endpoint hostnames, workstation names, or server FQDNs (boolean flags such as `Hosted: No` are intelligently excluded).
 - `ip`: Source, destination, or client IP addresses.
-- `command_line`: Full command lines, PowerShell blocks, or script executions.
-- `process_name`: Process executables (e.g. `cmd.exe`, `powershell.exe`).
+- `command_line`: Full command lines, PowerShell script blocks, or process arguments.
+- `process_name`: Process executable names (e.g. `cmd.exe`, `powershell.exe`, `rundll32.exe`).
+- `operation`: Cloud or SaaS activity verbs (e.g. `New-InboxRule`, `UserLoggedIn`, `Consent to application`).
+- `user_agent`: HTTP Client Info, browser strings, scanner signatures, and administrative tools.
 - `file_name`: Targeted files, dropped binaries, or accessed paths.
 - `text_evidence`: Raw message bodies, event descriptions, or log payloads.
 
-Examiners can confirm suggested mappings or manually assign roles in the **Data Mapping & Rules** tab.
+Examiners can confirm suggested mappings or manually assign roles in the **Data Mapping & Rules** (`tab-rules`) tab.
 
 ---
 
@@ -27,6 +29,7 @@ To ensure timeline integrity across disparate evidence sources:
 
 - **Explicit Offsets (`Z`, `+02:00`)**: Converted automatically to UTC epoch timestamps.
 - **Naive Timestamps (No Zone)**: If an export contains naive dates (e.g. `2026-09-07 14:30:00`), the tool halts timeline building and displays an explicit timezone modal. You can specify a fixed offset or IANA zone (e.g. `UTC`, `America/New_York`, `Europe/London`).
+- **Date Convention Prompt**: For ambiguous slash dates (e.g. `09/11/2024` — September 11 vs November 9), an interactive prompt asks the examiner to declare whether dates are Month-first (`MM/DD/YYYY`) or Day-first (`DD/MM/YYYY`).
 - Timelines are **never based on guesswork**.
 
 ---

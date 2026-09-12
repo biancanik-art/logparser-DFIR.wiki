@@ -1,6 +1,6 @@
 # AI Analyst Guide & DFIR Prompt Book
 
-The **AI Analyst** in `log-parser` brings natural-language query planning and semantic evidence retrieval directly to DFIR examiners on an **air-gapped, fully offline desktop workstation**.
+The **AI Analyst** in `logparser-DFIR` brings natural-language query planning and semantic evidence retrieval directly to DFIR examiners on an **air-gapped, fully offline desktop workstation**.
 
 ---
 
@@ -12,7 +12,7 @@ graph TD
     Planner --> Validator["Strict AST Plan Validator (Rust)"]
     Validator --> Semantic["all-MiniLM-L6-v2 Embeddings"]
     Semantic --> Engine["SQLite Keyset Query Engine"]
-    Engine --> Grid["Evidence Grid + 'Why Matched' Traceability"]
+    Engine --> Grid["Evidence Grid + Whole-Picture Filter"]
 ```
 
 ### Absolute Offline Guarantee
@@ -22,9 +22,48 @@ graph TD
 
 ---
 
-## 2. Investigative Prompt Cookbook
+## 2. Whole-Picture 1-Click Table Filtering
 
-Below is an extensive collection of real-world DFIR prompts organized by threat actor tactic and investigative objective. You can enter these directly into the **AI Analyst** search box.
+When correlating multi-file or complex multi-keyword timelines (e.g. searching for a user, session ID, and user agent across open logs), the AI Analyst reconstructs the sequence and surfaces the **Whole-Picture Filter Bar**:
+
+```text
+🌐 Whole-Picture Filter:
+[ 🔍 Filter Evidence Grid to ALL 252 Correlated Events [Office365_Audit.csv] ]
+```
+
+### Why This Matters:
+Instead of clicking individual row chips or applying generic technique filters that match thousands of unrelated rows:
+1. Click the **Whole-Picture Filter** button.
+2. The application automatically switches to the matching file (if you are viewing another file).
+3. The Evidence Grid is immediately filtered to **all matching rows simultaneously** (`filterGridByIntel("rows", allRows, ...)`).
+4. All correlated events are selected and highlighted in their native schema for immediate contextual analysis.
+5. If events span across multiple open files, a dedicated whole-picture button is rendered for each file.
+
+---
+
+## 3. Chronological Timelines & Event Rows
+
+When requesting a timeline (e.g. *"chronological timeline for alice@corp.local, 007ab62a-1cbe-2c97, firefox"*):
+- **Relative Temporal Offsets**: Each event shows elapsed time since the previous action (`+0s`, `+14s`, `+1h 23m 2s`).
+- **Entity Attribution**: Automatically parses actor (`user alice@corp.local`) and host (`on host workstation-1`).
+- **File Provenance**: Clearly indicates the source file `[Office365_Audit.csv]`.
+- **Single-Click Row Chips**: Clicking `row #188` smoothly scrolls the Evidence Grid to that row and highlights it with an orange flash, without resetting your whole-picture filter.
+
+---
+
+## 4. Multi-Select Suggested Prompts Popover
+
+To accelerate investigation without typing long queries:
+1. Click the **`💡 Suggested Prompts`** button in the AI Analyst panel.
+2. An interactive popover opens with categorized forensic prompts (Authentication, Execution, Persistence, Lateral Movement, Exfiltration, BEC).
+3. **Select Multiple Prompts**: Check multiple checkboxes (e.g. `New-InboxRule creation` + `Foreign IP authentication`).
+4. Click **`▶ Run Selected Prompts`**: The AI Analyst combines the selected inquiries and runs a multi-stage correlation across your active files.
+
+---
+
+## 5. Investigative Prompt Cookbook
+
+Below is an extensive collection of real-world DFIR prompts using generic example entities. You can enter these directly into the **AI Analyst** search box:
 
 ### A. Credential Theft & Authentication Attacks
 
@@ -130,44 +169,11 @@ Below is an extensive collection of real-world DFIR prompts organized by threat 
 
 ### I. Microsoft 365 & Cloud Unified Audit Log (UAL) Queries
 
-Cloud audit exports (Azure AD, Exchange Online, SharePoint) have different schemas from Windows endpoint event logs. When analyzing M365 UAL exports:
-
 | Investigation Goal | Recommended Prompt | What It Isolates in the Grid |
 | :--- | :--- | :--- |
 | **Isolate Malicious Inbox Rules** | `show New-InboxRule` | Filters from all rows directly to mailbox diversion/forwarding rules. |
-| **Find Attacker Foreign IP** | `198.51.100.45` *(or any foreign IP)* | Filters all rows down to actions taken from that specific IP address. |
+| **Find Attacker Foreign IP** | `198.51.100.45` | Filters all rows down to actions taken from that specific IP address. |
 | **Hidden / RSS Feeds Diversion** | `show RSS Feeds` | Detects rules moving incoming victim mail into RSS or Junk folders. |
 | **All User Logins** | `show UserLoggedIn chronologically` | Filters to authentication events sorted by time. |
 | **Interception Rule Parameters** | `MarkAsRead` | Isolates rule events configured to silently mark intercepted mail as read. |
-| **Legitimate User IP Baseline** | `show 203.0.113.10` *(user's home IP)* | Slices the table to examine the user's normal baseline sessions. |
-
----
-
-## 3. Understanding the Two AI Modes: Triage vs. Table Search
-
-A common source of confusion is the difference between **Triage Summary** and **Table Search**:
-
-### Mode 1: Triage Summary (Heuristic Card)
-- **Triggered by**: Prompts like *"what is in this file?"*, *"map to MITRE"*, *"find anomalies"*, *"make a report"*.
-- **What it does**: Runs an automated statistical scan over the file (counting unique users, hosts, and scanning for Windows endpoint tactics).
-- **Note**: If your file is a cloud log (e.g. cloud audit events for 1 user), this scan will report `1 user, 0 MITRE findings` because there are no Windows endpoint executables in a cloud log.
-
-### Mode 2: Table Search & Slicing (Dynamic LLM Filter)
-- **Triggered by**: Specific evidence queries like *"show New-InboxRule"*, *"show 198.51.100.45"*, *"show UserLoggedIn chronologically"*.
-- **What it does**: Activates the local Qwen2.5-1.5B query planner, automatically switches to the **Evidence Grid** tab, and **filters the rows down to only the matching evidence rows**!
-- **How to verify**: Look at the bottom status bar and read the `Why matched` column. Click **"Clear AI search"** to restore all rows.
-
----
-
-## 4. Formulating Effective Custom Prompts
-
-To get the most accurate results from the AI Analyst, follow these guidelines:
-
-1. **Be Specific About Entities**: Mention usernames (`for alice`), hostnames (`on DC01`), or IP addresses directly.
-2. **Request Chronological Order**: Include `chronologically`, `in order`, or `by time` when timeline sequence matters.
-3. **Specify Multiple Conditions**: You can combine logic naturally:
-   - *"Show failed logins followed by successful logins for admin"*
-   - *"Find command lines running powershell where the parent process is excel"*
-   - *"Show connections to port 445 or port 3389 from 192.168.1.50"*
-4. **Use Technique Names**: The engine recognizes MITRE technique terminology (e.g. *credential dumping*, *lateral movement*, *defense evasion*, *persistence*).
-5. **Inspect the Why Matched Column**: After running any AI query, review the `Why matched` column in the Evidence Grid to audit the exact condition that matched each row.
+| **Legitimate User IP Baseline** | `show 203.0.113.10` | Slices the table to examine the user's normal baseline sessions. |

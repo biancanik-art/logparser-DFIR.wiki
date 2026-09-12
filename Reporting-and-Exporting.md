@@ -1,12 +1,12 @@
 # Multi-Sheet Reporting & Evidence Export
 
-`log-parser` provides court-ready, auditor-friendly forensic reporting. Rather than capturing ad-hoc screenshots, examiners can generate comprehensive, structured workbooks with a single click.
+`logparser-DFIR` provides court-ready, auditor-friendly forensic reporting. Rather than capturing ad-hoc screenshots, examiners can generate comprehensive, structured workbooks with a single click.
 
 ---
 
-## 1. Multi-Sheet Report Structure
+## 1. Forensic Threat Report Structure (XLSX)
 
-Clicking **Generate Report** produces a multi-sheet `.xlsx` workbook formatted specifically for incident response handoffs:
+Clicking **Threat Report** (or **Generate Forensic Threat Report** in Threat Enrichment) produces a multi-sheet `.xlsx` workbook formatted specifically for incident response handoffs:
 
 | Sheet Name | Content & Forensic Purpose |
 | :--- | :--- |
@@ -18,16 +18,19 @@ Clicking **Generate Report** produces a multi-sheet `.xlsx` workbook formatted s
 
 ---
 
-## 2. Forensic Traceability
+## 2. Forensic Traceability & Chain of Custody
 
 Every row in every generated sheet retains its original `source_row_num`. An examiner or opposing counsel can always map any finding back to the exact physical line of the raw source file.
 
 ---
 
-## 3. Fast Data Exports
+## 3. Fast Data Exports & Native Dialogs
 
-In addition to multi-sheet workbooks, `log-parser` supports rapid exports directly from the **Evidence Grid**:
+In addition to multi-sheet workbooks, `logparser-DFIR` supports rapid exports directly from the application:
 
-- **Export CSV**: Exports currently filtered and sorted rows to standard UTF-8 CSV.
-- **Export XLSX**: Uses constant-memory streaming to generate compact Excel files without memory spikes.
-- **Export IOCs JSON**: Saves extracted indicators in structured JSON for ingestion into SIEM, SOAR, or threat intelligence platforms.
+- **Export CSV**: Exports currently filtered and sorted rows in the active table to standard UTF-8 CSV.
+- **Export XLSX**: Uses constant-memory streaming via `rust_xlsxwriter` to generate compact Excel files without memory spikes.
+- **Export Overlap (Multi-File)**: In the **Multi-File Correlation** tab, exports the co-occurrence matrix to Excel (`.xlsx`), CSV (`.csv`), or structured JSON (`.json`) with per-file hit counts and private/VPN indicator classifications.
+- **Export Extracted IOCs**: In the **Extracted IOCs** tab, exports all unique network and host indicators across all evidence columns.
+
+All file export actions trigger native desktop save dialogs to ensure files are written safely to examiner-specified paths.
