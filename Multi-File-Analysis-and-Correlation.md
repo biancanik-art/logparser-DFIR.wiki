@@ -32,8 +32,18 @@ graph TD
 ## 2. Multi-File Ingestion & Navigation
 
 1. **Multi-Select Ingestion**: Click **Open File** and select 2, 3, or more `.xlsx`, `.xls`, or `.csv` files simultaneously in the native file picker.
-2. **Open Files Scope**: All loaded files are indexed with their row counts, column lists, and cached databases in the **Multi-File Correlation** tab (`🔗 Multi-File Correlation`).
-3. **Active File Switcher**: Use the toolbar **Active:** dropdown (`[1/3 files]`) or the **Switch** button on any file card in the correlation tab to switch the active Evidence Grid instantly without reloading from disk.
+2. **Open Files Scope**: All loaded files appear in the **Multi-File Correlation** tab (`🔗 Multi-File Correlation`) and in the top toolbar's **Active:** dropdown.
+3. **Active File Switcher**: Use the toolbar **Active:** dropdown (`[1/3 files]`) or the **Switch** button on any file card in the correlation tab to switch the active Evidence Grid instantly.
+
+> [!IMPORTANT]
+> **Initial Indexing Step for Cross-File Operations (Pivot Search, IOC Matrix, Threat Hunting):**  
+> When multiple files are opened at once, `logparser-DFIR` loads and indexes the **first file** into its active working database.  
+> **Every additional file must be accessed at least once** (by selecting it in the **Active:** dropdown or clicking **Switch** on its file card in the Multi-File Correlation tab) before it can be read by the cross-file correlation engine.  
+> 
+> **Why?**  
+> Switching to a file triggers the backend parsing engine to ingest that specific file's schema into a dedicated local SQLite database with full-text search (FTS5) indexing.  
+> - **Unindexed state**: The file card displays *"Imported"* with no row count yet. Unindexed files are skipped during cross-file searches because their SQLite tables do not yet exist on disk.  
+> - **Indexed state**: Once switched to, the file card displays its verified row count (e.g. `120,450 rows`). From that moment forward, it is permanently indexed and included in all Global Pivot Searches, Shared IOC matrices, and Unified Timelines across sessions.
 
 ---
 

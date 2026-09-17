@@ -64,7 +64,7 @@ graph LR
     D --> E["5. Generate Multi-Sheet Report"]
 ```
 
-1. **Import Evidence**: Click **Open File** to load one or more `.xlsx`, `.xls`, or `.csv` exports. For workbooks with multiple sheets, pick your target sheet.
+1. **Import Evidence**: Click **Open File** to load one or more `.xlsx`, `.xls`, or `.csv` exports. For workbooks with multiple sheets, pick your target sheet. *(Note: When importing multiple files for cross-log correlation, switch to each file once via the toolbar or Multi-File tab to initialize its local SQLite database).*
 2. **Review Data Mapping**: The engine automatically samples row data and infers column roles. Confirm or adjust them in **Data Mapping & Rules**.
 3. **Resolve Timezone**: If your timestamp column lacks an explicit UTC offset (`Z`), select your timezone from the prompt.
 4. **Ask the AI Analyst**: Switch to **AI Analyst**, enter an investigative question (e.g. *"show failed logins followed by powershell execution for alice, chronologically"*), or use the multi-select suggested prompts popover.
