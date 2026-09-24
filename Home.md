@@ -64,7 +64,7 @@ graph LR
     D --> E["5. Generate Multi-Sheet Report"]
 ```
 
-1. **Import Evidence**: Click **Open File** to load one or more `.xlsx`, `.xls`, or `.csv` exports. For workbooks with multiple sheets, pick your target sheet. *(Note: When importing multiple files for cross-log correlation, switch to each file once via the toolbar or Multi-File tab to initialize its local SQLite database).*
+1. **Import Evidence**: Click **Open File** to load one or more `.xlsx`, `.xls`, or `.csv` exports (including bulk imports of 100+ files). The first file opens immediately while remaining files are auto-indexed in the background with real-time `⏳` progress indicators.
 2. **Review Data Mapping**: The engine automatically samples row data and infers column roles. Confirm or adjust them in **Data Mapping & Rules**.
 3. **Resolve Timezone**: If your timestamp column lacks an explicit UTC offset (`Z`), select your timezone from the prompt.
 4. **Ask the AI Analyst**: Switch to **AI Analyst**, enter an investigative question (e.g. *"show failed logins followed by powershell execution for alice, chronologically"*), or use the multi-select suggested prompts popover.
@@ -75,7 +75,13 @@ graph LR
 
 ## Keyboard Shortcuts & Power Features
 
-- `Esc`: Clear active grid filters, dismiss fullscreen expansion, or deselect rows.
+- `F1` or `?`: Open the in-app interactive Keyboard Shortcuts modal (`⌨ Shortcuts`).
+- `Alt + Click` on Header: Instantly hide any column from the Evidence Grid.
+- `Ctrl/Cmd + Click` on Headers: Select multiple columns, then press `Delete` to hide them in bulk.
+- `Delete` or `Backspace` on Row(s): Suppress selected rows from the active view.
+- Click `● N cols hidden`: Instantly restore all hidden columns (bottom status bar).
+- Click `● N hidden`: Instantly restore all hidden rows (bottom status bar).
+- `Esc`: Clear active grid filters, restore hidden rows, dismiss fullscreen expansion, or deselect rows.
 - `⛶ Expand`: Toggle full-screen view for the active table.
 - `Ctrl/Cmd + F`: Focus the instant search filter box.
 - **Sidebar Toggle (`☰`)**: Collapse the left control panel to maximize table viewing width.

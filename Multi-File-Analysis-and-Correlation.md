@@ -29,21 +29,18 @@ graph TD
 
 ---
 
-## 2. Multi-File Ingestion & Navigation
+## 2. Multi-File Ingestion & Automatic Background Indexing
 
-1. **Multi-Select Ingestion**: Click **Open File** and select 2, 3, or more `.xlsx`, `.xls`, or `.csv` files simultaneously in the native file picker.
-2. **Open Files Scope**: All loaded files appear in the **Multi-File Correlation** tab (`🔗 Multi-File Correlation`) and in the top toolbar's **Active:** dropdown.
-3. **Active File Switcher**: Use the toolbar **Active:** dropdown (`[1/3 files]`) or the **Switch** button on any file card in the correlation tab to switch the active Evidence Grid instantly.
-
-> [!IMPORTANT]
-> **Initial Indexing Step for Cross-File Operations (Pivot Search, IOC Matrix, Threat Hunting):**  
-> When multiple files are opened at once, `logparser-DFIR` loads and indexes the **first file** into its active working database.  
-> **Every additional file must be accessed at least once** (by selecting it in the **Active:** dropdown or clicking **Switch** on its file card in the Multi-File Correlation tab) before it can be read by the cross-file correlation engine.  
-> 
-> **Why?**  
-> Switching to a file triggers the backend parsing engine to ingest that specific file's schema into a dedicated local SQLite database with full-text search (FTS5) indexing.  
-> - **Unindexed state**: The file card displays *"Imported"* with no row count yet. Unindexed files are skipped during cross-file searches because their SQLite tables do not yet exist on disk.  
-> - **Indexed state**: Once switched to, the file card displays its verified row count (e.g. `120,450 rows`). From that moment forward, it is permanently indexed and included in all Global Pivot Searches, Shared IOC matrices, and Unified Timelines across sessions.
+1. **Bulk Evidence Selection**: Click **Open File** and select 2, 10, or dozens/hundreds of `.xlsx`, `.xls`, or `.csv` files (e.g. 145 CSV dumps) simultaneously in the native file picker.
+2. **Instant Primary Access**: `logparser-DFIR` loads and displays the **first file** immediately in the Evidence Grid, so you can begin inspecting evidence without waiting for the entire batch to finish.
+3. **Automatic Background Batch Indexing**: 
+   - All remaining files are automatically parsed, schema-analyzed, and indexed into local SQLite databases in the background.
+   - You **do not need to click or switch through every file manually** to enable correlation or pivot search.
+4. **Real-Time Progress & Status Badges**:
+   - Files undergoing background ingestion display a `⏳ (indexing...)` badge in the **Active:** file switcher and correlation cards.
+   - As each file completes, its verified row count (e.g. `120,450 rows`) appears automatically.
+   - If an individual file in a large batch is malformed, it fails independently with an error badge (`⚠️ (failed)`) without aborting or corrupting the other files in the case.
+5. **Active File Switcher**: Use the toolbar **Active:** dropdown (`[1/145 files]`) or the **Switch** button on any file card in the correlation tab to switch between evidence logs instantly.
 
 ---
 
@@ -81,3 +78,26 @@ Click **📥 Export Overlap** to export the filtered indicator matrix directly t
 - **JSON (`.json`)**: Structured export for automated pipelines and forensic timelines.
 
 All file exports use native OS save dialogs to ensure file integrity.
+
+---
+
+## 5. Unified Correlated Grid & Multi-Sheet Excel Export
+
+When exploring multi-file hunt findings or cross-log attack timelines, `logparser-DFIR` can merge all matching events from disparate logs into a single, unified chronological view:
+
+### 🌐 The Unified Correlated Grid
+- **Cross-File Chronology**: Displays events from multiple logs interleaved chronologically in UTC.
+- **Source File Jump**: Click any `📄 filename ↗` badge in the table to jump directly to that row in its native file's schema.
+- **Context Preservation & Safe Return**: 
+  - Click **`↩ Return to Unified View`** (or press `Alt + Left` or `Esc`) to restore your exact scroll position and filter context in the unified timeline.
+  - The **`🎯 Last Inspected`** button remembers your jump history so you can move back and forth between deep single-log inspection and high-level correlation.
+- **Row Details Drawer**: Click **`👁️ Details`** or double-click any row to open the side inspector drawer displaying every raw column and value from the source file.
+
+### 📥 Multi-Sheet Excel Export (.xlsx)
+Export the entire unified correlated investigation into an executive-ready, multi-sheet workbook:
+- In the Unified View, click **📥 Export Excel**.
+- `logparser-DFIR` generates a multi-sheet `.xlsx` file containing:
+  1. **Unified Timeline**: The primary cross-file chronological sequence with normalized timestamps, actions, users, and MITRE tags.
+  2. **Individual Source Sheets**: Dedicated sheets for each participating log file with its full native columns.
+- All exports operate 100% offline via native desktop file dialogs.
+

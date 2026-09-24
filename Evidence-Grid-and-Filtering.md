@@ -34,9 +34,53 @@ When analyzing wide logs (e.g. 50+ columns in EDR or cloud audit logs), critical
 ### 💡 Visual Row Flashing
 - When drilling down to an individual row from the AI Analyst or Multi-File Correlation, the grid automatically scrolls that row into view, selects it, and triggers an orange-yellow highlight flash (`analyst-row-flash`) so your eyes immediately catch the target event.
 
+## 3. Row & Column Hiding (Session Suppression)
+
+During investigations, logs often contain noisy, irrelevant columns or benign heartbeat rows that clutter the screen. `logparser-DFIR` allows examiners to hide unwanted columns and rows non-destructively without modifying the original evidence:
+
+### 🙈 Hiding Columns
+- **Instant Hide**: Hold `Alt` and click any column header to hide it immediately.
+- **Right-Click Menu**: Right-click any column header and select **Hide Column**.
+- **Multi-Column Hide**: Hold `Ctrl` (or `Cmd` on macOS) and click multiple column headers to select them, then press `Delete` to hide all selected columns in one stroke.
+
+### 👁️ Unhiding Columns
+- Look at the bottom status bar for the amber pill indicator: **`● N cols hidden`**.
+- Click the amber **`● N cols hidden`** indicator to restore all hidden columns to the grid immediately.
+- Alternatively, right-click any visible column header and select **Restore Hidden Columns**.
+
+### 🚫 Hiding Rows
+- Click a row to select it (or use `Shift + Click` / `Ctrl + Click` to select multiple rows), then press `Delete` or `Backspace`.
+- Alternatively, right-click any row and select **Hide Row**.
+- Hidden rows are suppressed from the current session view so you can focus strictly on suspicious activity.
+
+### 🔄 Unhiding Rows
+- Look at the bottom status bar for the red pill indicator: **`● N hidden`**.
+- Click the red **`● N hidden`** indicator (or press `Esc`) to restore all hidden rows immediately.
+- Alternatively, right-click any row and select **Restore Hidden Rows**.
+
 ---
 
-## 3. Instant Search vs. Structured Filters
+## 4. Right-Click Context Menus & Shortcuts Cheat Sheet
+
+Both column headers and data rows feature context menus for rapid mouse-driven workflows:
+
+| Target | Menu Options | Description |
+| :--- | :--- | :--- |
+| **Column Header** | **Hide Column** | Suppresses the column from the grid (`Alt + Click`). |
+| | **Pin Column to Left** | Freezes the column for horizontal scrolling. |
+| | **Copy Column Name** | Copies the exact SQL/original header name to clipboard. |
+| | **Restore Hidden Columns** | Unhides all suppressed columns. |
+| **Grid Row** | **Hide Row** | Suppresses the row from view (`Delete` / `Backspace`). |
+| | **Inspect Row Details** | Opens slide-over drawer with all raw fields. |
+| | **Copy Row JSON** | Copies the row's key-value attributes as formatted JSON. |
+| | **Restore Hidden Rows** | Unhides all suppressed rows (`Esc`). |
+
+### ⌨ Shortcuts Modal (`F1` or `?`)
+Click the **`⌨ Shortcuts`** button in the top toolbar (or press `F1` or `?`) to open the interactive keyboard shortcut cheat sheet at any time.
+
+---
+
+## 5. Instant Search vs. Structured Filters
 
 `logparser-DFIR` offers two complementary ways to filter evidence:
 
@@ -60,7 +104,7 @@ In the left sidebar, click **`+ Add Filter`** to construct precise boolean crite
 
 ---
 
-## 4. The Active Filter Bar & Atomic Reset
+## 6. The Active Filter Bar & Atomic Reset
 
 Whenever any filter is applied—whether from manual search, column filters, Threat Enrichment drilldown, or AI Analyst queries:
 
@@ -75,7 +119,18 @@ Whenever any filter is applied—whether from manual search, column filters, Thr
 
 ---
 
-## 5. Row Selection & Copying
+## 7. Resilient Raw & Headerless Log Ingestion
+
+Real-world evidence logs frequently lack formal header rows or consist of single-column raw text/error outputs (e.g. `php-fpm-error.xlsx`, Apache/Nginx error logs, raw syslog lines).
+
+`logparser-DFIR` guarantees forensic resilience:
+- **Never Rejects Evidence**: Files lacking headers or containing single-column message streams are never rejected.
+- **Synthetic Column Generation**: Automatically assigns clean column definitions (`Column 1`, `raw_record`) while preserving row 1 as authentic forensic data.
+- **Audit Warning Notice**: Displays a non-blocking warning notice in the file info bar (`⚠️ No header row detected. Synthetic columns assigned. First row preserved as data`) to maintain a complete chain-of-custody audit trail without interrupting your workflow.
+
+---
+
+## 8. Row Selection & Copying
 
 - Click any row to select it; hold `Shift` or `Ctrl/Cmd` to select multiple rows.
 - The selection badge in the bottom toolbar reports: `42 rows selected (Esc to clear)`.

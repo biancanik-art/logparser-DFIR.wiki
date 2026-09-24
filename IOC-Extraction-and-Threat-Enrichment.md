@@ -60,10 +60,12 @@ All statistics and detection cards in Threat Enrichment are interactive:
 1. **MITRE ATT&CK Tactics**:
    - Displays tactic badges (e.g. `TA0001 Initial Access`, `TA0003 Persistence`, `TA0009 Collection`, `TA0010 Exfiltration`) with row and match counts.
    - Click **`🔍 View in Table`**: Filters the Evidence Grid directly to records matching that tactic.
+   - **Multi-File Routing**: When matches span across multiple files, the tool automatically routes to the **Unified Correlated Grid**, showing all events across all logs chronologically. If matches belong to a single file, it auto-switches to that file first.
 
 2. **MITRE ATT&CK Techniques**:
    - Shows granular technique IDs (e.g. `T1078.004 Valid Accounts: Cloud Accounts`, `T1114.003 Email Forwarding Rule`).
-   - Click **`🔍 Filter Grid`**: Isolates all events matching that technique.
+   - Click **`🔍 Filter Grid`**: Isolates all events matching that technique across your evidence.
+   - **Multi-File Routing**: Seamlessly opens the **Unified Correlated Grid** when technique hits are distributed across 2+ files.
 
 3. **Correlated Attack Chains**:
    - Links sequential attacker behaviors occurring on the same host or user identity within temporal correlation windows.
