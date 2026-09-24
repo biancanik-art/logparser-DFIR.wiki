@@ -135,3 +135,14 @@ Real-world evidence logs frequently lack formal header rows or consist of single
 - Click any row to select it; hold `Shift` or `Ctrl/Cmd` to select multiple rows.
 - The selection badge in the bottom toolbar reports: `42 rows selected (Esc to clear)`.
 - Press `Esc` to deselect all rows.
+
+---
+
+## 9. Smart Threat Drilldown & Multi-File Routing
+
+When pivoting from **Threat Enrichment** or **Extracted IOCs** via **`🔍 View in Table`** or **`🔍 Filter Grid`**:
+
+1. **Current Active File**: If the detected indicator or MITRE TTP occurrences reside in the currently active log file, the Evidence Grid immediately filters to those rows and displays the active filter pill above the table.
+2. **Alternative Single File**: If the occurrences reside exclusively in another open evidence file, `logparser-DFIR` automatically switches the active dataset to that file and applies the filter seamlessly.
+3. **Multi-File Occurrences (Unified View)**: If the threat indicator or technique spans **two or more loaded logs**, `logparser-DFIR` automatically transitions into the **Unified Correlated Grid**. This prevents the classic "no rows to show" blank screen that occurs when a single-file filter is applied to a file lacking those specific events. Instead, examiners see all cross-file events interleaved chronologically with normalized timestamps, actions, actors, and the `📋 Details / Parameters` column.
+

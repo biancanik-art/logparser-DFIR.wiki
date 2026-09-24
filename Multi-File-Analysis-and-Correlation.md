@@ -93,11 +93,49 @@ When exploring multi-file hunt findings or cross-log attack timelines, `logparse
   - The **`🎯 Last Inspected`** button remembers your jump history so you can move back and forth between deep single-log inspection and high-level correlation.
 - **Row Details Drawer**: Click **`👁️ Details`** or double-click any row to open the side inspector drawer displaying every raw column and value from the source file.
 
-### 📥 Multi-Sheet Excel Export (.xlsx)
-Export the entire unified correlated investigation into an executive-ready, multi-sheet workbook:
-- In the Unified View, click **📥 Export Excel**.
-- `logparser-DFIR` generates a multi-sheet `.xlsx` file containing:
-  1. **Unified Timeline**: The primary cross-file chronological sequence with normalized timestamps, actions, users, and MITRE tags.
-  2. **Individual Source Sheets**: Dedicated sheets for each participating log file with its full native columns.
+### 📋 Normalized Details & Forensic Parameters
+When investigating web server logs (Apache, Nginx, IIS W3C, PHP access/error logs, cloud proxy logs), simply knowing that a `POST` occurred is not enough. The Unified Correlated Grid provides a dedicated **`📋 Details / Parameters`** column that automatically normalizes and highlights crucial forensics metadata:
+
+- **Color-Coded HTTP Status Badges**:
+  - `🟢 [200 OK]`, `[201 Created]`, `[204 No Content]`: Successful requests and executions.
+  - `🔵 [301 Moved]`, `[302 Found]`, `[304 Not Modified]`: Redirections and cache hits.
+  - `🟠 [400 Bad Request]`, `[401 Unauthorized]`, `[403 Forbidden]`, `[404 Not Found]`: Client errors, permission drops, and missing resources.
+  - `🔴 [500 Internal Server Error]`, `[502 Bad Gateway]`, `[503 Service Unavailable]`: Server faults and crash conditions.
+  - **IIS Substatus Codes**: Automatically parsed and rendered cleanly (e.g. `[403.3 Forbidden]` for IIS Write Access Forbidden, `[401.1 Unauthorized]`).
+- **Normalized Actions**:
+  - Automatically synthesizes web requests into legible actions like `POST /wp-content/uploads/shell.php` instead of generic `POST` or blank entries.
+- **Parameter Badges**:
+  - Query parameters (e.g. `query=cmd=whoami&action=upload`)
+  - Payload transfer sizes (e.g. `bytes=5420`)
+  - User-Agents (e.g. `agent=curl/7.68.0`)
+  - Structured JSON payloads flattened into readable forensic tags (`key=val`).
+- **Instant Search & Triage Filtering**:
+  - The search box above the Unified Grid matches directly against `details`, allowing examiners to search for `shell.php`, `200`, `403`, `cmd=`, `eval`, or `upload` across all logs simultaneously.
+
+#### 🕵️ Webshell Investigation Walkthrough
+To verify whether a suspected webshell was successfully uploaded or blocked:
+1. Search `shell.php` or `upload` in the Unified Search bar.
+2. Check the **Action** and **Details / Parameters** columns:
+   - If the row displays `POST /uploads/shell.php` with a green `🟢 [200 OK]` badge and non-zero transfer `bytes=...`, the upload succeeded.
+   - If the row displays `POST /uploads/shell.php` with an orange `🟠 [403 Forbidden]` or `[404 Not Found]` badge, the attempt was rejected or blocked by access controls.
+   - Subsequent `GET /uploads/shell.php?cmd=whoami` with `🟢 [200 OK]` confirms active command execution.
+
+### 📥 Multi-Sheet Excel & CSV Export (.xlsx / .csv)
+Export the entire unified correlated investigation into an executive-ready workbook or structured text file:
+- In the Unified View, click **📥 Export Excel** or **📥 Export CSV**.
+- `logparser-DFIR` generates:
+  1. **Unified Timeline Sheet (`.xlsx`)**: The primary cross-file chronological sequence containing:
+     - `Physical Row #`
+     - `Source File`
+     - `Normalized Timestamp (UTC)`
+     - `Epoch (ms)`
+     - `User / Identity`
+     - `Host / IP`
+     - `Action / Operation`
+     - `📋 Details / Parameters` (with formatted HTTP status codes, query strings, and payload metrics)
+     - `MITRE ATT&CK TTPs`
+  2. **Individual Source File Sheets (`.xlsx`)**: Dedicated sheets for each participating log file, preserving **100% of their raw native columns and unmodified forensic fields**.
+  3. **CSV Export (`.csv`)**: Flattens the unified timeline into a single CSV including the new `Details / Parameters` column for easy pipeline ingestion.
 - All exports operate 100% offline via native desktop file dialogs.
+
 
