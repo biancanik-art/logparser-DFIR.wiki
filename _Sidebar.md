@@ -2,9 +2,9 @@
 
 - **[Home & Quick Start](Home)**
 - **[Evidence Grid & Filtering](Evidence-Grid-and-Filtering)**
-- **[Multi-File Analysis & Correlation](Multi-File-Analysis-and-Correlation)**
+- **[Targeted Hunt & Master Timeline](Multi-File-Analysis-and-Correlation)**
+- **[Extracted IOCs & Threat Enrichment](IOC-Extraction-and-Threat-Enrichment)**
 - **[AI Analyst & Prompt Book](AI-Analyst-Guide-and-Prompt-Book)**
-- **[IOC Extraction & Threat Intelligence](IOC-Extraction-and-Threat-Enrichment)**
 - **[Data Mapping & Custom Rules](Data-Mapping-and-Ignore-Rules)**
 - **[Reporting & Multi-Sheet Export](Reporting-and-Exporting)**
 

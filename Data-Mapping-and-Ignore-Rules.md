@@ -6,7 +6,7 @@
 
 ## 1. Column Role Detection
 
-When an Excel or CSV file is imported, `logparser-DFIR` analyzes the schema headers and samples row values to propose roles:
+When an Excel, CSV, TSV, JSON, or EVTX file is imported, `logparser-DFIR` analyzes schema headers and samples row values to propose analytical roles:
 
 - `timestamp`: Primary chronological index for timelines and attack chain reconstruction.
 - `user`: User accounts, emails, sAMAccountName, or UPNs (e.g. `alice@corp.local`).
@@ -23,14 +23,14 @@ Examiners can confirm suggested mappings or manually assign roles in the **Data 
 
 ---
 
-## 2. UTC Normalization & Ambiguous Timezones
+## 2. UTC Normalization & Timezone Resolution
 
 To ensure timeline integrity across disparate evidence sources:
 
-- **Explicit Offsets (`Z`, `+02:00`)**: Converted automatically to UTC epoch timestamps.
-- **Naive Timestamps (No Zone)**: If an export contains naive dates (e.g. `2026-09-07 14:30:00`), the tool halts timeline building and displays an explicit timezone modal. You can specify a fixed offset or IANA zone (e.g. `UTC`, `America/New_York`, `Europe/London`).
-- **Date Convention Prompt**: For ambiguous slash dates (e.g. `09/11/2024` — September 11 vs November 9), an interactive prompt asks the examiner to declare whether dates are Month-first (`MM/DD/YYYY`) or Day-first (`DD/MM/YYYY`).
-- Timelines are **never based on guesswork**.
+- **Explicit Offsets (`Z`, `+02:00`, `-05:00`)**: Converted automatically to UTC epoch milliseconds.
+- **Naive Timestamps (No Zone)**: If an export contains naive timestamps (e.g. `2026-10-31 14:30:00`), the tool displays an explicit timezone modal asking whether the source is `Already UTC` or requires a specific UTC offset / IANA timezone (e.g. `America/New_York`, `+02:00`).
+- **Date Convention Prompt (Slash Dates)**: For ambiguous slash dates (e.g. `05/06/2026` — May 6 vs June 5), an interactive prompt requires the examiner to declare whether dates are **Month-first (`MM/DD/YYYY`)** or **Day-first (`DD/MM/YYYY`)**.
+- **Forensic Reproducibility Guarantee**: In team investigations, ensuring both examiners select the identical date convention and UTC base guarantees 100% bit-for-bit timeline consistency.
 
 ---
 

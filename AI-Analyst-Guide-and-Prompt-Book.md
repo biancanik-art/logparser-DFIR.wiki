@@ -1,69 +1,70 @@
 # AI Analyst Guide & DFIR Prompt Book
 
-The **AI Analyst** in `logparser-DFIR` brings natural-language query planning and semantic evidence retrieval directly to DFIR examiners on an **air-gapped, fully offline desktop workstation**.
+`logparser-DFIR` provides contextual artificial intelligence designed specifically for DFIR examiners. Rather than a bloated, generic chatbot tab that consumes memory and produces hallucinated outputs, the AI capabilities are built directly into the investigative workflow:
+
+1. **Master Timeline Incident Narrative**: Automated executive and technical briefing from correlated cross-file events.
+2. **Process & Script Deobfuscator**: Inline in the Row Details Drawer to decode PowerShell, Base64, and obfuscated payloads.
+3. **AI Evidence Search**: Natural-language query planning over raw log tables.
 
 ---
 
-## 1. Architecture & Security Guarantee
+## 1. Architecture: Cloud Gemini & 100% Offline Forensic Mode
+
+Examiners can choose between high-speed cloud intelligence and completely air-gapped local execution via **`⚙ Settings`** in the top toolbar:
 
 ```mermaid
 graph TD
-    User["Examiner Plain-Language Request"] --> Planner["Qwen2.5-1.5B (GGUF Q4_K_M)"]
-    Planner --> Validator["Strict AST Plan Validator (Rust)"]
-    Validator --> Semantic["all-MiniLM-L6-v2 Embeddings"]
-    Semantic --> Engine["SQLite Keyset Query Engine"]
-    Engine --> Grid["Evidence Grid + Whole-Picture Filter"]
+    User["Examiner Request"] --> Switcher{"Settings Mode"}
+    Switcher -->|"Google Gemini API Key Configured"| Cloud["Google Gemini Cloud Models<br/>(Gemini 2.5 Flash / Pro / Flash-Lite / Gemma 3)"]
+    Switcher -->|"No API Key / Offline Mode"| Local["100% Offline Forensic Mode<br/>(Local Qwen 2.5 3B GGUF + Deterministic Decoders)"]
+    Cloud --> Out["Structured Incident Narrative / Deobfuscation Analysis"]
+    Local --> Out
 ```
 
-### Absolute Offline Guarantee
-- **Zero Network Sockets**: The application does not contain runtime networking libraries. No data, log snippets, or queries ever leave your computer.
-- **Zero SQL / Code Injection**: The LLM does not write raw SQL or execute scripts. It outputs a restricted, validated Abstract Syntax Tree (AST) representing column comparisons, keyword sets, and chronological sorts.
-- **Auditable & Deterministic**: Every matched row carries a `Why matched` provenance explanation showing exactly which column and condition satisfied the query.
+### Option A: Google Gemini Cloud Models
+Configured in `⚙ Settings` with a personal Google AI Studio API key:
+- **`gemini-2.5-flash` (Recommended)**: Exceptional speed, accuracy, and forensic reasoning across 1,000,000+ token context windows.
+- **`gemini-2.5-pro`**: Deep analytical reasoning for complex, multi-stage advanced persistent threat (APT) chains.
+- **`gemini-2.5-flash-lite`**: Ultra-fast triage and high-throughput summarization.
+- **`gemma-3-27b-it`**: Google's premier open-weights instruction model.
+- **Dynamic Model Discovery**: When an API key is entered, the settings modal automatically queries the Google AI `v1beta/models` endpoint and populates all models accessible to your key.
+- **Data Security**: Keys are stored exclusively in client-side `localStorage`. API calls are dispatched via direct HTTPS requests to Google's official endpoints, permitted through Tauri's Content Security Policy (CSP).
+
+### Option B: 100% Offline Forensic Mode (Air-Gapped Workstations)
+If no API key is entered (or the workstation has no Internet connectivity):
+- **Zero Network Sockets**: The tool runs completely offline with 0 remote network calls.
+- **Embedded Local LLM**: Powered by embedded **Qwen 2.5 3B GGUF** and **all-MiniLM-L6-v2** vector embeddings running directly on your CPU.
+- **Deterministic Offline Deobfuscator**: Rule-based decoding of UTF-16LE, Base64, URL percent-encoding, and command caret/backtick stripping.
+- **Offline Incident Narrative**: Generates structured markdown executive summaries and attack timelines without external dependencies.
 
 ---
 
-## 2. Whole-Picture 1-Click Table Filtering
+## 2. Contextual AI Feature Walkthrough
 
-When correlating multi-file or complex multi-keyword timelines (e.g. searching for a user, session ID, and user agent across open logs), the AI Analyst reconstructs the sequence and surfaces the **Whole-Picture Filter Bar**:
+### 1. Master Timeline Incident Narrative
+In the **Targeted Hunt & Forensic Master Timeline** tab, after generating your timeline:
+1. Click **`✨ Generate Narrative (Gemini / Offline)`**.
+2. The AI analyzes the chronological events across all loaded evidence files and generates a structured four-part report:
+   - **Executive Briefing**: High-level impact, timeline boundaries, identified actor accounts, and target systems.
+   - **Attack Progression Story**: Step-by-step chronology broken down into kill-chain stages (Initial Access &rarr; Execution &rarr; Persistence &rarr; Lateral Movement &rarr; Exfiltration).
+   - **Identified Threat Entities**: Deduped IP addresses, compromised accounts, external domains, and malware hashes.
+   - **Mapped MITRE ATT&CK Techniques**: Granular technique IDs and tactical justifications.
+3. Use the **Copy Narrative** button to paste findings directly into client reports or ticketing systems.
 
-```text
-🌐 Whole-Picture Filter:
-[ 🔍 Filter Evidence Grid to ALL 252 Correlated Events [Office365_Audit.csv] ]
-```
-
-### Why This Matters:
-Instead of clicking individual row chips or applying generic technique filters that match thousands of unrelated rows:
-1. Click the **Whole-Picture Filter** button.
-2. The application automatically switches to the matching file (if you are viewing another file).
-3. The Evidence Grid is immediately filtered to **all matching rows simultaneously** (`filterGridByIntel("rows", allRows, ...)`).
-4. All correlated events are selected and highlighted in their native schema for immediate contextual analysis.
-5. If events span across multiple open files, a dedicated whole-picture button is rendered for each file.
-
----
-
-## 3. Chronological Timelines & Event Rows
-
-When requesting a timeline (e.g. *"chronological timeline for alice@corp.local, 007ab62a-1cbe-2c97, firefox"*):
-- **Relative Temporal Offsets**: Each event shows elapsed time since the previous action (`+0s`, `+14s`, `+1h 23m 2s`).
-- **Entity Attribution**: Automatically parses actor (`user alice@corp.local`) and host (`on host workstation-1`).
-- **File Provenance**: Clearly indicates the source file `[Office365_Audit.csv]`.
-- **Single-Click Row Chips**: Clicking `row #188` smoothly scrolls the Evidence Grid to that row and highlights it with an orange flash, without resetting your whole-picture filter.
+### 2. Process & Script Deobfuscator
+In the **Evidence Grid**, click **`👁️ Details`** on any row containing command-line activity, script blocks, or Base64 payloads:
+1. Click **`✨ Deobfuscate / Explain (AI)`**.
+2. The engine immediately decodes nested layers of encoding:
+   - PowerShell `-EncodedCommand` / `-e` / `-enc` (UTF-16LE Base64).
+   - Standard Base64, Hexadecimal, and URL encoding.
+   - Caret (`^`) and backtick (``` ` ```) obfuscation.
+3. Surfaces extracted secondary IOCs (C2 IPs, drop domains, downloaded filenames) and automatically tags relevant MITRE techniques (`T1059.001`, `T1027`).
 
 ---
 
-## 4. Multi-Select Suggested Prompts Popover
+## 3. Investigative Prompt Cookbook
 
-To accelerate investigation without typing long queries:
-1. Click the **`💡 Suggested Prompts`** button in the AI Analyst panel.
-2. An interactive popover opens with categorized forensic prompts (Authentication, Execution, Persistence, Lateral Movement, Exfiltration, BEC).
-3. **Select Multiple Prompts**: Check multiple checkboxes (e.g. `New-InboxRule creation` + `Foreign IP authentication`).
-4. Click **`▶ Run Selected Prompts`**: The AI Analyst combines the selected inquiries and runs a multi-stage correlation across your active files.
-
----
-
-## 5. Investigative Prompt Cookbook
-
-Below is an extensive collection of real-world DFIR prompts using generic example entities. You can enter these directly into the **AI Analyst** search box:
+When using AI Evidence Search or formulating investigative queries, use the proven prompts below:
 
 ### A. Credential Theft & Authentication Attacks
 
@@ -77,103 +78,33 @@ Below is an extensive collection of real-world DFIR prompts using generic exampl
 | **Brute Force / Password Spraying** | `show users with more than 5 failed logins followed by a successful login chronologically` |
 | **Browser / Vault Credential Dumping** | `find process activity accessing Chrome Login Data, DPAPI, or Vaultcli` |
 
----
-
-### B. Living off the Land Binaries (LOLBins) & Execution
+### B. Execution & LOLBAS Abuse
 
 | Investigation Goal | Recommended Prompt |
 | :--- | :--- |
-| **CertUtil Abuse** | `show certutil executions containing urlcache, split, or decode flags` |
-| **Mshta Remote Execution** | `find mshta.exe running vbscript or javascript URLs` |
-| **Rundll32 Arbitrary DLLs** | `show rundll32 executing dlls from AppData, Temp, or Public folders` |
-| **Regsvr32 Scrobj Bypass (Squiblydoo)** | `find regsvr32 running with /s /u /i flags pointing to remote URLs or scriptlets` |
-| **WMIC Process Creation** | `show wmic process call create commands` |
-| **Office Child Process Spawning** | `show WINWORD, EXCEL, or OUTLOOK spawning cmd, powershell, or wscript` |
-| **Bitsadmin Job Creation** | `show bitsadmin transfers adding or completing transfer jobs` |
+| **PowerShell Download Cradles** | `find powershell with Net.WebClient, DownloadString, or IEX` |
+| **Mshta / Rundll32 Execution** | `show executions of mshta.exe, rundll32.exe, or regsvr32.exe with external URLs or suspicious DLLs` |
+| **Certutil File Downloads** | `find certutil with -urlcache, -split, or -f arguments` |
+| **WMI Process Spawning** | `show wmic process call create or CommandLineEventConsumer activity` |
+| **MSIData / InstallUtil Bypass** | `show msiexec or installutil executing remote scripts or unmanaged DLLs` |
 
----
-
-### C. PowerShell & Script-Based Threats
+### C. Persistence & Privilege Escalation
 
 | Investigation Goal | Recommended Prompt |
 | :--- | :--- |
-| **Encoded Script Execution** | `show powershell commands containing -enc, -encodedcommand, or frombase64string` |
-| **Execution Policy Bypass** | `find powershell executions using -executionpolicy bypass or -ep bypass -noni` |
-| **Download Cradles** | `show powershell containing DownloadString, DownloadFile, or Invoke-WebRequest` |
-| **Obfuscated Backticks & Ticks** | `find command lines with excessive backticks, carets, or concatenated variables` |
-| **Script Block Logging (Event 4104)** | `show script blocks executing reflective assembly loading or Gx` |
+| **Scheduled Task Creation** | `show schtasks /create or Event 4698 with non-standard paths or powershell commands` |
+| **New Service Installation** | `find service creations or Event 7045 pointing to temp, programdata, or appdata directories` |
+| **Registry Run Key Modification** | `show modifications to CurrentVersion\Run or RunOnce keys` |
+| **Account Creation / Group Addition** | `show local or domain user creations and additions to Administrators or Remote Desktop Users` |
+| **M365 OAuth Application Consent** | `show consent to application or Add service principal credentials in Azure AD audit logs` |
+| **Inbox Forwarding Rule (BEC)** | `find New-InboxRule or Set-InboxRule forwarding or deleting incoming emails` |
 
----
-
-### D. Lateral Movement & Remote Access
-
-| Investigation Goal | Recommended Prompt |
-| :--- | :--- |
-| **PsExec & Remote Execution** | `show PsExec executions, PSEXESVC service creation, or -accepteula flags` |
-| **Remote Scheduled Tasks** | `show schtasks commands creating tasks on remote systems using /s` |
-| **Admin Share Access (C$, ADMIN$)** | `find network share connections targeting ADMIN$, C$, or IPC$` |
-| **Anomalous RDP Logins** | `show successful RDP logins (Logon Type 10) originating from internal workstation subnets` |
-| **WinRM / PowerShell Remoting** | `find wsmprovhost process executions or WinRM listener connections` |
-| **Pass-the-Hash / Network Logon** | `show network authentications with Logon Type 3 using NTLM instead of Kerberos` |
-
----
-
-### E. Persistence & Privilege Escalation
+### D. Lateral Movement & Defense Evasion
 
 | Investigation Goal | Recommended Prompt |
 | :--- | :--- |
-| **Scheduled Task Creation** | `show schtasks /create or Event 4698 task creation chronologically` |
-| **Registry Run Key Additions** | `find registry modifications under CurrentVersion\Run or RunOnce` |
-| **New Windows Service Installation** | `show Event 7045 new service installed with binary paths in Temp or ProgramData` |
-| **Privileged Group Modifications** | `find Event 4728 or 4732 adding members to Domain Admins or Local Administrators` |
-| **Startup Folder Drops** | `find file creation events inside Start Menu Programs Startup folders` |
-| **Accessibility Feature Hijack** | `show modifications to sethc.exe, utilman.exe, or sticky keys debugger registry values` |
-
----
-
-### F. Defense Evasion & Anti-Forensics
-
-| Investigation Goal | Recommended Prompt |
-| :--- | :--- |
-| **Security Log Clearing** | `show Event 1102 or commands running wevtutil cl Security or wevtutil cl System` |
-| **Defender / Antivirus Disabling** | `find commands setting DisableRealtimeMonitoring or stopping WinDefend service` |
-| **Firewall Rule Modification** | `show netsh advfirewall commands disabling firewall or adding allow rules` |
-| **Timestomping Activity** | `find file modification events with creation dates preceding parent directory creation` |
-| **Hidden & System Attributes** | `show attrib commands adding +h or +s attributes to files in user profiles` |
-
----
-
-### G. Ransomware, Stagers & Destructive Impact
-
-| Investigation Goal | Recommended Prompt |
-| :--- | :--- |
-| **Shadow Copy Deletion** | `show vssadmin delete shadows, wmic shadowcopy delete, or wbadmin delete catalog` |
-| **Recovery Mode Tampering** | `find bcdedit commands setting recoveryenabled no or ignoreallfailures` |
-| **Security / Backup Service Killing** | `show net stop or sc stop targeting Veeam, Acronis, Backup, or Sophos services` |
-| **Mass File Renames / Extensions** | `find file rename operations with double extensions or known ransomware markers` |
-| **Ransom Note Drops** | `show creation of .txt, .html, or .hta files in multiple folders rapidly` |
-
----
-
-### H. Business Email Compromise (BEC) & SaaS Logs
-
-| Investigation Goal | Recommended Prompt |
-| :--- | :--- |
-| **Inbox Forwarding Rules** | `show mailbox rule creation with redirect, forwardTo, or delete actions` |
-| **Wire Transfer / Invoice Scams** | `find emails containing urgent payment, wire instructions, bank account, or routing number` |
-| **Foreign / Impossible Travel IP** | `show user logins originating from IP addresses outside the primary operating country` |
-| **OAuth Consent Grants** | `show new application consent grants requesting Mail.Read, Mail.ReadWrite, or Files.ReadWrite` |
-| **MFA Tampering / Fatigue** | `find repeated MFA denial events followed by an approved MFA notification` |
-
----
-
-### I. Microsoft 365 & Cloud Unified Audit Log (UAL) Queries
-
-| Investigation Goal | Recommended Prompt | What It Isolates in the Grid |
-| :--- | :--- | :--- |
-| **Isolate Malicious Inbox Rules** | `show New-InboxRule` | Filters from all rows directly to mailbox diversion/forwarding rules. |
-| **Find Attacker Foreign IP** | `198.51.100.45` | Filters all rows down to actions taken from that specific IP address. |
-| **Hidden / RSS Feeds Diversion** | `show RSS Feeds` | Detects rules moving incoming victim mail into RSS or Junk folders. |
-| **All User Logins** | `show UserLoggedIn chronologically` | Filters to authentication events sorted by time. |
-| **Interception Rule Parameters** | `MarkAsRead` | Isolates rule events configured to silently mark intercepted mail as read. |
-| **Legitimate User IP Baseline** | `show 203.0.113.10` | Slices the table to examine the user's normal baseline sessions. |
+| **PsExec / Service-Based Movement** | `show service installations connecting to ADMIN$ or IPC$ shares` |
+| **WMI Lateral Movement** | `find process creation where parent is wmiprvse.exe or event 4624 type 3 from internal IPs` |
+| **WinRM Remote Execution** | `show wsmprovhost.exe spawning powershell.exe or cmd.exe` |
+| **Security Log Tampering** | `find Event 1102 (Security audit log cleared) or wevtutil cl commands` |
+| **Defender Tampering** | `show Set-MpPreference with DisableRealtimeMonitoring or ExclusionPath` |
